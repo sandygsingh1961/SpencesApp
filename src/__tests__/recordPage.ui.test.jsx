@@ -141,7 +141,7 @@ describe('Record form: Home > Kitchen > Vegetable', () => {
 });
 
 describe('Uploads: payment screenshot and Cash', () => {
-  const hasUpload = () => screen.queryByText(/Upload Payment Screenshot/i) !== null;
+  const hasUpload = () => screen.queryByText(/Upload Details/i) !== null;
   const camera = () => screen.queryByText(/Camera/) !== null;
 
   it('Kitchen: no upload with Cash or with no mode; Camera and Gallery appear for UPI, card, NetBanking and Cheque', () => {
@@ -168,7 +168,7 @@ describe('Uploads: payment screenshot and Cash', () => {
     expect(screen.queryByText(/Damage Photos/)).toBeTruthy();
     type('Payment Mode', 'Cash');
     expect(screen.queryByText(/Damage Photos/)).toBeNull();
-    expect(screen.queryByText(/Upload Payment Screenshot/)).toBeNull();
+    expect(screen.queryByText(/Upload Details/)).toBeNull();
   });
 
   it('a form without a payment mode keeps its upload (Vehicle > Accidental Damage)', () => {
@@ -262,11 +262,10 @@ describe('The grid', () => {
     expect(document.body.style.overflow).not.toBe('hidden');
   });
 
-  it('has one Share button that offers Excel, WhatsApp and Email', () => {
+  it('has an Excel button above the grid and no WhatsApp or Email button', () => {
     setup('home', 'vegetable', { items: rows });
-    expect(screen.queryByRole('menuitem')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    for (const name of ['Download Excel', 'Share Excel on WhatsApp', 'Share Excel by email']) expect(screen.getByRole('menuitem', { name })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Download Excel' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Share Excel/i })).toBeNull();
   });
 
   it('Edit puts the entry back in the form and Update saves with its id', async () => {

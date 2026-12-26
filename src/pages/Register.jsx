@@ -1,3 +1,4 @@
+import { capWords } from '../utils/capitalize.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authService } from '../authService.js';
@@ -46,7 +47,7 @@ export default function Register() {
             placeholder="Full name"
             autoComplete="name"
             value={name}
-            onChange={(e) => { setName(e.target.value); setError(''); }}
+            onChange={(e) => { setName(capWords(e.target.value)); setError(''); }}
           />
           <MobileInput value={mobile} onChange={(v) => { setMobile(v); setError(''); }} />
           <EmailInput value={email} onChange={(v) => { setEmail(v); setError(''); }} />

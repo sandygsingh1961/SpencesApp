@@ -3,34 +3,44 @@ import UploadField from './UploadField.jsx';
 import ViewModal from './ViewModal.jsx';
 import { validateForm } from '../utils/validate.js';
 import { shareEntry } from '../utils/share.js';
+import { capWords } from '../utils/capitalize.js';
 import ExcelTools from './ExcelTools.jsx';
 import { GridSearch, Pager, SortTh } from './GridTools.jsx';
 import useGrid from '../hooks/useGrid.js';
 import { formatValue, isValidEntry, parseDate, nowLocal, stripUnit } from '../utils/records.js';
 
 // A form config is { fields, docLabel | uploads, titleKeys, sums, submitLabel, validate, expiryLabel }.
-// On a form with a payment mode, the bill / ticket / receipt upload becomes "Upload Payment Screenshot" (same saved key,
+// On a form with a payment mode, the bill / ticket / receipt upload becomes "Upload Details" (same saved key,
 // so earlier entries keep their picture). It is asked only for a non-cash mode. Photo uploads (damage pictures) stay as they are.
 const uploadsOf = (config) => {
   const own = config.uploads || (config.docLabel ? [{ key: 'document', label: config.docLabel }] : []);
   const hasMode = config.fields.some((f) => f.key === 'mode');
-  return hasMode ? own.map((u) => (u.key === 'document' ? { ...u, label: 'Upload Payment Screenshot', payment: true } : u)) : own;
+  return hasMode ? own.map((u) => (u.key === 'document' ? { ...u, label: 'Upload Details', payment: true } : u)) : own;
 };
 const blankFiles = (uploads) => Object.fromEntries(uploads.map((u) => [u.key, u.multiple ? [] : null]));
-// Fields marked defaultNow start at the current date and time; Reset puts them back to "now".
-const blankForm = (config) => Object.fromEntries(config.fields.map((f) => [f.key, f.defaultNow ? nowLocal() : '']));
+// Fields marked defaultNow start at the current date and time, and a month field (Billing Month) at the current
+// month; Reset puts them back to "now".
+const startValue = (f) => (f.type === 'month' ? nowLocal().slice(0, 7) : f.defaultNow ? nowLocal() : '');
+const blankForm = (config) => Object.fromEntries(config.fields.map((f) => [f.key, startValue(f)]));
 // A date-and-time input needs "YYYY-MM-DDTHH:mm"; older entries saved only a date.
 const editValue = (f, v) => (f.type === 'datetime-local' && v && !String(v).includes('T') ? `${v}T00:00` : String(v ?? ''));
 // Field rules come from the form definition (src/data/index.js): maxLength, minLength, `allowed` characters, `digits`.
 const cleanDigits = (v, n) => v.replace(/\D/g, '').slice(0, n);
 const cleanAllowed = (v, allowed) => v.replace(new RegExp(`[^${allowed}]`, 'gu'), '');
-const cleanField = (f, v) => (f.digits ? cleanDigits(v, f.digits) : f.allowed ? cleanAllowed(v, f.allowed) : v);
 const toArray = (value) => [].concat(value || []);
 
 // Fields that hold codes (policy no, PNR, booking id ...) keep the all-capitals keyboard; names and places get
 // a capital letter on each word. This is only a keyboard hint: the user can still type however they like.
 const CODE_KEYS = new Set(['number', 'policyNo', 'receipt', 'bookingId', 'pnr', 'ticketNo', 'flightNo', 'refNo']);
 const capitalizeFor = (field) => field.capitalize || (CODE_KEYS.has(field.key) ? 'characters' : 'words');
+
+// Text boxes (not numbers, dates or digit-only boxes) start every word with a capital letter; code boxes are all capitals.
+const cleanField = (f, v) => {
+  if (f.digits) return cleanDigits(v, f.digits);
+  if (f.allowed) return cleanAllowed(v, f.allowed);
+  if (f.type !== 'text') return v;
+  return capitalizeFor(f) === 'characters' ? v.toUpperCase() : capWords(v);
+};
 
 function FieldInput({ field, value, onChange }) {
   if (field.type === 'select') {
@@ -152,7 +162,7 @@ export default function RecordPage({ title, icon, config, items: saved, onSave, 
   const startEdit = (entry) => {
     setEditId(entry.id);
     setForm(Object.fromEntries(config.fields.map((f) => [f.key, editValue(f, entry[f.key])])));
-    setFiles(Object.fromEntries(uploads.map((u) => [u.key, entry[u.key] ?? (u.multiple ? [] : null)])));
+    setFiles(Object.fromEntries(uploads.map((u) => [u.key, u.multiple ? toArray(entry[u.key]) : entry[u.key] ?? null])));
     setError('');
   };
 

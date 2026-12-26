@@ -37,7 +37,7 @@ describe('UploadField', () => {
   it('only JPEG and PNG are allowed', () => expect(ALLOWED_IMAGE_TYPES).toEqual(['image/jpeg', 'image/png']));
 
   it('has a Camera (back camera) button and a Gallery button', () => {
-    render(<UploadField label="Upload Payment Screenshot" value={null} onChange={vi.fn()} onError={vi.fn()} />);
+    render(<UploadField label="Upload Details" value={null} onChange={vi.fn()} onError={vi.fn()} />);
     const inputs = document.querySelectorAll('input[type=file]');
     expect(inputs).toHaveLength(2);
     expect(inputs[0].getAttribute('capture')).toBe('environment');
@@ -54,11 +54,11 @@ describe('UploadField', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('allows at most 6 pictures in a multiple field', async () => {
+  it('allows at most 2 pictures in a multiple field', async () => {
     const onError = vi.fn();
-    render(<UploadField label="x" multiple value={Array(5).fill('data:image/jpeg;base64,xx')} onChange={vi.fn()} onError={onError} />);
+    render(<UploadField label="x" multiple value={['data:image/jpeg;base64,xx']} onChange={vi.fn()} onError={onError} />);
     upload(document.querySelectorAll('input[type=file]')[1], [file('image/png'), file('image/png')]);
-    expect(onError).toHaveBeenCalledWith('You can add up to 6 images per entry');
+    expect(onError).toHaveBeenCalledWith('You can add up to 2 images per entry');
   });
 
   it('removes a picture with the x button', () => {
@@ -162,53 +162,19 @@ describe('dates are the same day in every time zone', () => {
 });
 
 import ExcelTools from '../components/ExcelTools.jsx';
-describe('ExcelTools: sharing the grid as Excel', () => {
+describe('ExcelTools: the Excel button above a grid', () => {
   const rows = [['Item', 'Amount'], ['Tomato', 80], ['Total', 80]];
-  const setSecure = (v) => Object.defineProperty(window, 'isSecureContext', { value: v, configurable: true });
-  const press = (name) => {
-    if (!screen.queryByRole('menu')) fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    fireEvent.click(screen.getByRole('menuitem', { name }));
-  };
 
-  it('on a secure page with file sharing, WhatsApp hands the .xlsx file to the share sheet', async () => {
-    setSecure(true);
-    navigator.canShare = vi.fn().mockReturnValue(true);
-    navigator.share = vi.fn().mockResolvedValue();
+  it('has only the Excel button (no WhatsApp, Email or Share)', () => {
     render(<ExcelTools title="Home Vegetable" rows={rows} />);
-    press('Share Excel on WhatsApp');
-    await waitFor(() => expect(navigator.share).toHaveBeenCalled());
-    const data = navigator.share.mock.calls[0][0];
-    expect(data.files).toHaveLength(1);
-    expect(data.files[0].name).toMatch(/^Home Vegetable \d{4}-\d\d-\d\d\.xlsx$/);
-    expect(data.files[0].type).toContain('spreadsheetml');
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Download Excel' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /whatsapp|email|share/i })).toBeNull();
   });
 
-  it('on a page that is not secure, it downloads the file, opens WhatsApp with the data and says why', async () => {
-    setSecure(false);
-    navigator.share = undefined; navigator.canShare = undefined;
+  it('downloads the .xlsx file', () => {
     URL.createObjectURL = vi.fn(() => 'blob:x'); URL.revokeObjectURL = vi.fn();
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
     render(<ExcelTools title="Home Vegetable" rows={rows} />);
-    press('Share Excel on WhatsApp');
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(open.mock.calls[0][0]).toMatch(/^https:\/\/wa\.me\/\?text=/);
-    expect(decodeURIComponent(open.mock.calls[0][0])).toContain('Tomato | 80');
-    expect(URL.createObjectURL).toHaveBeenCalled(); // the file was downloaded
-    expect((await screen.findByRole('status')).textContent).toMatch(/https/);
-    open.mockRestore();
-  });
-
-  it('closing the share sheet is not an error', async () => {
-    setSecure(true);
-    navigator.canShare = vi.fn().mockReturnValue(true);
-    navigator.share = vi.fn().mockRejectedValue(Object.assign(new Error('x'), { name: 'AbortError' }));
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
-    render(<ExcelTools title="T" rows={rows} />);
-    press('Share Excel on WhatsApp');
-    await waitFor(() => expect(navigator.share).toHaveBeenCalled());
-    expect(open).not.toHaveBeenCalled();
-    expect(screen.queryByRole('status')).toBeNull();
-    open.mockRestore();
+    fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
+    expect(URL.createObjectURL).toHaveBeenCalled();
   });
 });

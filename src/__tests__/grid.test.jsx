@@ -156,8 +156,7 @@ describe('the grid on screen', () => {
     open();
     search('haat'); sortBy('Amount'); sortBy('Amount');
     let blob; URL.createObjectURL = vi.fn((b) => { blob = b; return 'blob:x'; });
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Download Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
     return blob.arrayBuffer().then((buf) => {
       const text = new TextDecoder().decode(new Uint8Array(buf));
       expect(text).toContain('Item 24');        // on page 2, but in the search result

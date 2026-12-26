@@ -27,7 +27,7 @@ const VILLAGE_SECTIONS = [
 const VILLAGE_FORMS = {
   // One form for all kitchen buying at the village (vegetable, rice, dal, milk ...): pick the type, then what and where.
   kitchen: {
-    docLabel: 'Upload Payment Screenshot',
+    docLabel: 'Upload Details',
     uploadWhen: (v) => Boolean(v.mode) && v.mode !== 'Cash',
     fields: [
       select('category', 'Kitchen Type', ['Vegetable', 'Fruit', 'Rice', 'Dal', 'Aata', 'Milk & Dairy', 'Oil & Spices', 'Other']),
@@ -43,7 +43,7 @@ const VILLAGE_FORMS = {
   },
   // One form for any village spending (kitchen, farm, medical, travel, ...): pick the type, then what, where, how much.
   expenses: {
-    docLabel: 'Upload Payment Screenshot',
+    docLabel: 'Upload Details',
     uploadWhen: (v) => Boolean(v.mode) && v.mode !== 'Cash',
     fields: [
       select('category', 'Expense Type', ['Kitchen', 'Farming', 'Cattle & Dairy', 'Labour', 'House & Repairs', 'Medical', 'Travel', 'Events & Festivals', 'Gifts', 'Bills', 'Other']),

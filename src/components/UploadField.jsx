@@ -1,6 +1,6 @@
 import { ALLOWED_IMAGE_TYPES, resizeImage } from '../utils/image.js';
 
-export const MAX_IMAGES = 6;
+export const MAX_IMAGES = 2;
 
 // One upload button (two buttons: back Camera and Gallery) with removable previews.
 // `value` is a data URL, or an array of them when `multiple`.

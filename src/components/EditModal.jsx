@@ -1,3 +1,4 @@
+import { capWords } from '../utils/capitalize.js';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import UploadField from './UploadField.jsx';
@@ -38,7 +39,7 @@ export default function EditModal({ title, initial, existing = [], icons = false
           maxLength={30}
           autoCapitalize="words"
           value={name}
-          onChange={(e) => { setName(e.target.value); setError(''); }}
+          onChange={(e) => { setName(capWords(e.target.value)); setError(''); }}
           autoFocus
         />
         {icons && (

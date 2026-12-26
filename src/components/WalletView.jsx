@@ -1,3 +1,4 @@
+import { capWords } from '../utils/capitalize.js';
 import { useMemo, useRef, useState } from 'react';
 import Chips from './Chips.jsx';
 import { numberProblem } from '../utils/validate.js';
@@ -130,7 +131,7 @@ export default function WalletView({ menu }) {
           </label>
           <label className="field wide">
             <span>Note (optional)</span>
-            <input className="input" maxLength={60} placeholder={form.kind === 'credit' ? 'e.g. Salary, ATM withdrawal' : 'e.g. Rent, ATM cash taken'} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+            <input className="input" maxLength={60} placeholder={form.kind === 'credit' ? 'e.g. Salary, ATM withdrawal' : 'e.g. Rent, ATM cash taken'} value={form.note} onChange={(e) => setForm({ ...form, note: capWords(e.target.value) })} />
           </label>
         </div>
         {message && <p className="error">{message}</p>}

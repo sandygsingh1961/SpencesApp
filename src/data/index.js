@@ -33,10 +33,13 @@ const withTime = (f) => (f.type !== 'date' ? f : { ...f, type: 'datetime-local',
 // e.g. an insurance claim or a crop sale) are skipped. With Cash chosen the upload boxes are hidden (see RecordPage).
 const withPayMode = (form) =>
   form.income || form.fields.some((f) => f.key === 'mode') || !form.fields.some((f) => f.key === 'amount') ? form : { ...form, fields: [...form.fields, payMode] };
-// A form with a payment mode always has the payment screenshot upload (key `document`; RecordPage shows it for non-cash modes).
+// A form with a payment mode always has the "Upload Details" upload (key `document`, up to 2 pictures; RecordPage shows it
+// for non-cash modes). It replaces the form's own bill / ticket upload, and keeps the same key so earlier entries still show.
 const withScreenshot = (form) => {
-  const hasDoc = form.docLabel || form.uploads?.some((u) => u.key === 'document');
-  return form.fields.some((f) => f.key === 'mode') && !hasDoc ? { ...form, uploads: [...(form.uploads || []), { key: 'document', label: 'Upload Payment Screenshot' }] } : form;
+  if (!form.fields.some((f) => f.key === 'mode')) return form;
+  const { docLabel, ...rest } = form;
+  const others = (form.uploads || []).filter((u) => u.key !== 'document');
+  return { ...rest, uploads: [{ key: 'document', label: 'Upload Details', multiple: true }, ...others] };
 };
 // Field rules are declared here, once, so the app and (when the catalog is regenerated) the API use the same ones:
 //   maxLength 15 for text boxes; "Item" / "Shop ..." boxes also need 2+ characters and only letters, digits, space , /

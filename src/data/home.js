@@ -39,7 +39,7 @@ const HOME_SECTIONS = [
 const HOME_FORMS = {
   // Kitchen buying: instead of a bill, the payment screenshot, asked only when it was paid by UPI, card, net banking or cheque.
   kitchen: {
-    docLabel: 'Upload Payment Screenshot',
+    docLabel: 'Upload Details',
     uploadWhen: (v) => Boolean(v.mode) && v.mode !== 'Cash',
     fields: [
       { key: 'provider', label: 'Item', type: 'text', capitalize: 'words' },
@@ -129,7 +129,7 @@ const HOME_FORMS = {
 };
 
 // Bills: the payment screenshot replaces the bill upload, and is asked only when a non-cash mode is chosen.
-const SCREENSHOT = { docLabel: 'Upload Payment Screenshot', uploadWhen: (v) => Boolean(v.mode) && v.mode !== 'Cash' };
+const SCREENSHOT = { docLabel: 'Upload Details', uploadWhen: (v) => Boolean(v.mode) && v.mode !== 'Cash' };
 for (const id of ['electric', 'gas', 'water', 'internet', 'rent', 'otherBill', 'recharge']) Object.assign(HOME_FORMS[id], SCREENSHOT);
 
 // Maid and Cook: the same monthly form plus the Aadhaar number (optional, 12 digits, so earlier entries stay visible).
