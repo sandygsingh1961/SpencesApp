@@ -37,9 +37,9 @@ const capitalizeFor = (field) => field.capitalize || (CODE_KEYS.has(field.key) ?
 // Text boxes (not numbers, dates or digit-only boxes) start every word with a capital letter; code boxes are all capitals.
 const cleanField = (f, v) => {
   if (f.digits) return cleanDigits(v, f.digits);
-  if (f.allowed) return cleanAllowed(v, f.allowed);
-  if (f.type !== 'text') return v;
-  return capitalizeFor(f) === 'characters' ? v.toUpperCase() : capWords(v);
+  const clean = f.allowed ? cleanAllowed(v, f.allowed) : v;
+  if (f.type !== 'text') return clean;
+  return capitalizeFor(f) === 'characters' ? clean.toUpperCase() : capWords(clean);
 };
 
 function FieldInput({ field, value, onChange }) {
